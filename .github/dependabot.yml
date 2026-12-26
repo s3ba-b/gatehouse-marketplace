@@ -11,6 +11,20 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    # One PR for all minor and patch updates: main requires up-to-date branches, so
+    # separate PRs would each need a rebase and a CI run after every merge. Major
+    # updates still get their own PR.
+    groups:
+      nuget-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    # These packages' major version follows the .NET version. Remove when moving to
+    # .NET 11.
+    ignore:
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Bcl.Cryptography"
+        update-types: ["version-update:semver-major"]
 
   # Front-end — Angular SPAs (storefront, vendor back-office, login/consent UI).
   - package-ecosystem: "npm"
