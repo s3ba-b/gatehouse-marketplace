@@ -17,10 +17,10 @@ access_rules:
   matching_strategy: glob
   repositories:
     # Rendered from access-rules.json.tmpl (this directory) at container start —
-    # see AppHost.cs and docs/adr/0001-oathkeeper-gateway-chain.md. The Catalog
-    # upstream address is only known once Aspire resolves the container tunnel to
-    # the (host-process) Catalog service, so the template is substituted into
-    # /tmp rather than baked into the checked-in, versioned template itself.
+    # see docker-compose.yml and docs/adr/0001-oathkeeper-gateway-chain.md. The
+    # Catalog upstream address can be overridden per run, so the template is
+    # substituted into /tmp rather than baked into the checked-in, versioned
+    # template itself.
     - file:///tmp/access-rules.json
 
 errors:

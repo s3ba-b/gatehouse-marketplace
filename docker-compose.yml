@@ -117,11 +117,12 @@ services:
       timeout: 3s
       retries: 10
 
-  # Gateway in front of the Catalog service (issue #7 / ADR 0001) — see the matching
-  # comment in AppHost.cs. The catalog upstream address is fixed here (compose
-  # service name + port), unlike Aspire where it's only known once the container
-  # tunnel to the host-process project resolves, but the substitution mechanism is
-  # kept identical so access-rules.json.tmpl stays the single source of truth.
+  # Gateway in front of the Catalog service (issue #7 / ADR 0001): Kratos session
+  # cookie -> placeholder allow-all authorizer (Keto lands in M2) -> signed id_token
+  # mutator. Oathkeeper's rule schema can't expand environment variables, so the
+  # upstream address is rendered into the template at container start. Override
+  # CATALOG_UPSTREAM_URL to send traffic to a Catalog running in your IDE
+  # (README.md "Debug the Catalog service").
   oathkeeper:
     image: oryd/oathkeeper:v0.40.9
     volumes:
@@ -129,9 +130,12 @@ services:
     entrypoint: ["sh", "-c"]
     command:
       - |
-        sed "s#__CATALOG_UPSTREAM_URL__#http://catalog:8080#" \
+        sed "s#__CATALOG_UPSTREAM_URL__#${CATALOG_UPSTREAM_URL:-http://catalog:8080}#" \
           /etc/config/oathkeeper/access-rules.json.tmpl > /tmp/access-rules.json &&
         exec oathkeeper serve --config /etc/config/oathkeeper/oathkeeper.yml
+    # Docker Desktop resolves this name by itself; Docker Engine on Linux doesn't.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "4455:4455"
       - "4456:4456"
