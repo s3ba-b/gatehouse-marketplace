@@ -16,11 +16,8 @@ anything added after the spine exists is bolted on rather than built in.
 Every subsequent increment is a **vertical slice**: Angular → gateway → .NET service
 → data → tests. A slice that stops at the gateway is not done.
 
-**Core project invariant (release gate):** *no request reaches a .NET service without
-passing through Oathkeeper, and no vendor can see another vendor's data.* Enforced by
-(1) an automated security test suite wired into CI as a blocking gate, (2) a checklist
-line in the feature issue template, and (3) an explicit rule in
-[CONTRIBUTING.md](CONTRIBUTING.md) and [CLAUDE.md](CLAUDE.md).
+The core architectural rule is a release gate for every increment. See
+[CONTRIBUTING.md](CONTRIBUTING.md#the-core-architectural-rule).
 
 The marketplace domain is deliberately shallow. **Anything that does not illustrate
 identity and access is a candidate for cutting** — that is a planning rule, not a
@@ -43,8 +40,8 @@ slip rather than the spine being compromised.
 
 ## Success measures
 
-These come from the charter and are what "done" ultimately means. Each maps to an
-acceptance criterion on an issue in the milestone that delivers it.
+These are what "done" ultimately means. Each maps to an acceptance criterion on an
+issue in the milestone that delivers it.
 
 **Quantitative**
 
@@ -58,18 +55,28 @@ acceptance criterion on an issue in the milestone that delivers it.
   + JWT mutation), measured and documented.
 - **Keto authorization decision ≤ 20 ms p95** against ≥ 10,000 relation tuples.
 - **Zero lines of authentication/authorization code in the .NET services** — verified
-  by review and by an architecture test.
+  by review and by an architecture test (no references to Identity-style packages, no
+  hand-rolled role checks).
 - **100% of protected endpoints** covered by an Oathkeeper rule *and* a negative test
   proving a gateway-bypassing request is rejected.
 - **≥ 2 seeded vendor organizations** with representative data (≥ 20 products,
   ≥ 10 orders, ≥ 3 users across roles), used by the isolation tests.
 - **Cold start ≤ 10 minutes** on a clean machine with Docker, via one documented command.
 
-**Qualitative** — no home-grown cryptography or password handling; every component
-stateless and horizontally scalable; PII concentrated in Kratos so GDPR rights reduce
-to the Kratos Identity API plus a cascading delete; permission changes are tuple and
-policy changes, not refactors; and an ADR per Ory component answering "what problem
-does it solve and what was the alternative", including why Ladon was rejected.
+**Qualitative**
+
+- **Security:** no home-grown cryptography or password handling; a central, auditable
+  access policy replaces scattered `if` statements.
+- **Scalability:** every component is stateless (state lives in PostgreSQL) and
+  horizontally scalable; a new .NET service needs an Oathkeeper rule, not an auth
+  implementation.
+- **GDPR:** PII is concentrated in Kratos, so data-subject rights reduce to the Kratos
+  Identity API plus a cascading delete of domain records. Partner access is explicitly
+  consented to and revocable. Details in [PRIVACY.md](PRIVACY.md).
+- **Maintainability:** changing permissions means changing relation tuples and a policy
+  file, not refactoring code and redeploying every service.
+- **Educational value:** an ADR per Ory component answers "what problem does it solve
+  and what was the alternative", including why Ladon was rejected.
 
 ## How to start the next milestone
 

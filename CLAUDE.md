@@ -14,23 +14,15 @@ Stack: Angular 20+ (front-end) · .NET 10 / ASP.NET Core Minimal API / EF Core
 ## The core architectural rule — read this before touching anything
 
 **No request reaches a .NET service without passing through Ory Oathkeeper, and no
-vendor can ever see another vendor's data.** This is not a guideline; it is the
-project's entire reason to exist, and it is a **CI release gate**. Concretely:
+vendor can ever see another vendor's data.** This is the project's entire reason to
+exist, and it is a **CI release gate**.
 
-- Every protected endpoint needs an **Oathkeeper access rule** and a **negative test**
-  proving a request that bypasses the gateway is rejected (JWT signature invalid
-  against JWKS).
-- Every vendor-scoped entity needs a **cross-vendor isolation test**.
-- Authorization decisions live in **Keto relation tuples and Oathkeeper policy** —
-  never as a hand-rolled `if` in a .NET service. Services enforce; they do not decide.
-- **Zero lines of authentication/authorization code in the .NET services** is a
-  literal success measure (see ROADMAP.md), checked by review and an architecture
-  test. If you find yourself writing a login check, a password comparison, or a role
-  lookup inside a service, stop — that logic belongs in Kratos/Keto/Oathkeeper
-  configuration, not in this codebase.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how this is enforced end-to-end (CI gate +
-issue template checklist + this file).
+- **Never write authentication or authorization code in a .NET service**: no login
+  check, password comparison, role lookup, or hand-rolled `if`. That logic belongs in
+  Kratos/Keto/Oathkeeper configuration. Services enforce decisions; they do not make them.
+- **Before adding or changing a protected endpoint or a vendor-scoped entity**, read
+  [CONTRIBUTING.md](CONTRIBUTING.md#the-core-architectural-rule). It lists the required
+  Oathkeeper access rule, negative test, and cross-vendor isolation test.
 
 ## Workflow
 
