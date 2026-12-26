@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // Requires the backend (Kratos, Oathkeeper, Catalog) already running via
-// `aspire run` from the repo root, and the gatehouse.test hosts entries from
+// Docker Compose, and the gatehouse.test hosts entries, both from
 // README.md "Run locally" — this config only starts the Storefront dev
 // server itself, not the rest of the stack.
 export default defineConfig({
