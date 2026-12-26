@@ -124,7 +124,7 @@ services:
   # mutator. Oathkeeper's rule schema can't expand environment variables, so the
   # upstream address is rendered into the template at container start. Override
   # CATALOG_UPSTREAM_URL to send traffic to a Catalog running in your IDE
-  # (README.md "Debug the Catalog service").
+  # (CONTRIBUTING.md "Debug the Catalog service").
   oathkeeper:
     image: oryd/oathkeeper:v26.2.0
     volumes:

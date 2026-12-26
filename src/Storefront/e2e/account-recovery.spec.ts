@@ -1,7 +1,7 @@
 import { APIRequestContext, expect, test } from '@playwright/test';
 
 // MailHog's own port (docker-compose.yml), not proxied through the
-// Storefront or gateway — same URL README.md "Mail (dev)" tells a human to open.
+// Storefront or gateway — same URL CONTRIBUTING.md "Mail (dev)" tells a human to open.
 const MAILHOG_API = 'http://localhost:8025/api/v2/messages';
 
 interface MailHogMessage {

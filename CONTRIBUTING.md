@@ -26,16 +26,87 @@ Direct commits to `main` are not allowed; `main` is protected.
 
 ## Development setup
 
-Gatehouse needs Docker (the Ory components are container images, not libraries) with
-roughly 8 GB of RAM available, the .NET 10 SDK, and Node.js 22+.
+You need Docker with roughly 8 GB of RAM available, the
+[.NET 10 SDK](https://dotnet.microsoft.com/download), and Node.js 22+. First follow
+[README.md "Run locally"](README.md#run-locally) for the hosts-file entries and the
+`.env` file.
+
+### Develop
+
+Run the backend in Docker and the Storefront from source, with live reload. Naming
+`oathkeeper` starts it and everything it depends on, but not the Storefront container,
+which would take the same port 4200 (if it is running: `docker compose stop storefront`).
 
 ```bash
-cp .env.example .env   # once
-docker compose up -d --build
+docker compose up -d --build --wait oathkeeper
+
+cd src/Storefront
+npm install
+npm start
 ```
 
-README.md "Run locally" covers the required hosts-file entries, running the Storefront
-from source, and debugging the Catalog service.
+Open `http://storefront.gatehouse.test:4200`.
+
+Read logs with `docker compose logs -f` (add a service name to narrow it down).
+
+### Debug the Catalog service
+
+To hit breakpoints in the Catalog service, run it on your machine and point Oathkeeper
+at it instead of at the container:
+
+```bash
+CATALOG_UPSTREAM_URL=http://host.docker.internal:5080 docker compose up -d --wait oathkeeper
+```
+
+Then start `src/Gatehouse.Catalog` from your IDE with the `http` launch profile, or:
+
+```bash
+dotnet run --project src/Gatehouse.Catalog
+```
+
+Requests still go through Oathkeeper, so authentication behaves as usual. Go back to the
+container with `docker compose up -d --wait oathkeeper`. With Docker Engine on Linux,
+containers can't reach a service that listens only on `localhost`, so also start Catalog
+with `--urls http://0.0.0.0:5080`.
+
+### Mail (dev)
+
+Kratos's courier is wired to send real SMTP mail to [MailHog](https://github.com/mailhog/MailHog),
+a local dev-only sink — no real provider, no credentials. Registration sends a
+verification mail automatically (issue #25), and the Storefront's recovery page
+(`/recovery`, issue #26) sends a recovery mail on request. Read the delivered message,
+including the verification/recovery code, at MailHog's web UI:
+**http://localhost:8025**.
+
+### Account settings
+
+A logged-in customer changes their password and profile traits at `/settings` (issue
+#27, linked from the products page), rendered from Kratos's settings flow — one section
+per method group, so TOTP/WebAuthn enrollment shows up there once those methods are
+enabled. Changing the password more than 15 minutes after logging in
+(`privileged_session_max_age` in `kratos.yml`) first asks for the password again, then
+returns to the settings page to save.
+
+### Identity schemas
+
+Kratos registers two identity schemas (issue #23) — `customer`
+([customer.schema.json](infra/kratos/customer.schema.json), the
+`default_schema_id`) and `vendor-staff`
+([vendor-staff.schema.json](infra/kratos/vendor-staff.schema.json)) —
+each with the profile traits its population needs (GLOSSARY.md). The Storefront
+registration flow targets the customer schema. There is no Vendor Back-office UI yet
+(that's M2, once Keto org membership exists), so a vendor-staff identity is created
+directly through Kratos's admin API instead, against the
+admin port at `127.0.0.1:4434`:
+
+```bash
+curl -s -X POST http://127.0.0.1:4434/admin/identities \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "schema_id": "vendor-staff",
+    "traits": { "email": "staff@example.test", "name": { "first": "Jane", "last": "Doe" } }
+  }'
+```
 
 ## Running tests
 
@@ -46,8 +117,12 @@ from source, and debugging the Catalog service.
 docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --build --wait oathkeeper
 dotnet test
 
+# Storefront unit tests — no running stack needed
+(cd src/Storefront && npm install && npm test -- --watch=false)
+
 # E2E (Playwright) — needs Kratos, Oathkeeper, and the Catalog service already
-# running (the command above, or README.md "Develop")
+# running (the backend command from this block or from "Develop"). Starts the Storefront
+# itself if it isn't running.
 cd src/Storefront
 npx playwright install chromium   # once
 npm run e2e

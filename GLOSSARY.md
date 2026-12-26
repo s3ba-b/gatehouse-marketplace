@@ -23,9 +23,11 @@ schema in Kratos.
 **Partner application** — an external program (an ERP, an analytics tool) that
 integrates over OAuth2 with a bounded scope, without ever seeing a user's password.
 
-**Storefront / Vendor back-office / Login-consent UI** — the three Angular
-applications: the customer-facing shop, the vendor's admin panel, and the UI for
-Kratos flows plus Hydra's consent screen.
+**Storefront** — the Angular customer-facing shop. It also renders the Kratos flows
+(registration, login, recovery, settings).
+
+**Vendor back-office / Consent UI** — planned Angular front-ends, not built yet: the
+vendor's admin panel, and Hydra's consent screen (M4).
 
 ## Ory components
 
@@ -46,7 +48,7 @@ or Hydra token?), an **authorizer** (ask Keto), and a **mutator** (mint a signed
 JWT for the downstream service).
 
 **Ory Ladon** — a Go authorization *library*, functionally superseded by Keto.
-Deliberately rejected here; the ADR explains why, because it is a recurring question.
+Deliberately rejected here; [ADR 0003](docs/adr/0003-ory-components.md) explains why.
 
 **Ory Polis** — SAML / enterprise SSO. Out of scope until an enterprise vendor with
 its own IdP appears (M5+).
@@ -119,5 +121,4 @@ yet: the gateway-bypass tests exercise the real gateway in the Docker Compose st
 and recovery mail in development.
 
 **ADR — Architecture Decision Record** — a short document capturing one decision, the
-alternatives, and the rationale. Gatehouse keeps one per Ory component, including the
-rejected ones.
+alternatives, and the rationale. Kept in [docs/adr/](docs/adr/).

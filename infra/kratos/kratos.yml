@@ -115,7 +115,7 @@ identity:
   # Two populations, two schemas (CHARTER.md "configurable identity schemas",
   # issue #23): retail customers register through the Storefront against the
   # default schema; a vendor-staff identity is created against the second one
-  # (README.md "Identity schemas" — org membership/roles are Keto tuples, M2,
+  # (CONTRIBUTING.md "Identity schemas" — org membership/roles are Keto tuples, M2,
   # not traits here). Schema files are the single source of truth for their
   # traits — documented inline via each schema's title/description.
   default_schema_id: customer

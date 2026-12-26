@@ -68,14 +68,14 @@ The project pursues three parallel goals:
 - Token revocation, so a partner's access can be cut off without touching any user's password.
 
 **Deliberately rejected / out of scope**
-- **Ory Ladon** — a Go library, functionally superseded by Keto; using it in a .NET project would be an anachronism. The decision and its rationale go into an ADR, because "why not Ladon?" is a question that comes up often.
+- **Ory Ladon** — a Go library, functionally superseded by Keto; using it in a .NET project would be an anachronism. Rationale in [ADR 0003](docs/adr/0003-ory-components.md).
 - **Ory Polis (SAML / enterprise SSO)** — an optional extension (M5+), worth adding only once an enterprise vendor with its own IdP enters the picture.
 
 ### Technologies and tools beyond Ory
 
 | Layer | Choice | Rationale |
 |---|---|---|
-| Front-end | Angular 20+, standalone components, signals, Angular Material | Required stack; the SPA consumes the Kratos and Hydra APIs directly |
+| Front-end | Angular 20+, standalone components, signals, Tailwind CSS | Required stack; the SPA consumes the Kratos and Hydra APIs directly |
 | Back-end | .NET 10, ASP.NET Core Minimal API, EF Core | Required stack |
 | Orchestration | Docker Compose (development, reference run, CI) | One definition of the topology, and portable: the Ory components are container images rather than .NET projects. Rationale in ADR 0002 |
 | Databases | PostgreSQL — separate databases for Kratos, Hydra, Keto, and the application domain | Ory's recommendation; separates PII from business data |
@@ -85,26 +85,6 @@ The project pursues three parallel goals:
 | Email (dev) | MailHog / Mailslurper | Kratos sends real verification and recovery mail |
 | CI | GitHub Actions: build, tests, and a formatting gate (CSharpier / Prettier + ESLint) | Per the standard bootstrap setup |
 | License | AGPL-3.0 | Strong copyleft with the network-use clause; anyone may self-host and study the project, but anyone offering it as a service must publish their source. Compatible with the Ory components (see the licensing note under Legal and security). |
-
-## Success measures
-
-### Quantitative
-
-- **≥ 10 documented use cases** working end-to-end and covered by e2e tests, including: registration with email verification; login with TOTP; password recovery; social login; inviting a staff member to a vendor organization; changing a role and seeing access change immediately; denial of access to another vendor's resource; granting a partner application access through the consent screen; revoking a partner token; enforcing step-up MFA (AAL2) on a sensitive operation.
-- **Oathkeeper gateway overhead ≤ 30 ms p95** per request (authentication + Keto query + JWT mutation), measured and documented.
-- **Keto authorization decision ≤ 20 ms p95** against a set of ≥ 10,000 relation tuples.
-- **Zero lines of authentication/authorization code in the .NET services** — verified by review and by an architecture test (no references to Identity-style packages, no hand-rolled role checks).
-- **100% of protected endpoints** covered by an Oathkeeper rule *and* by a negative test proving that a request bypassing the gateway is rejected.
-- **At least 2 seeded vendor organizations** with representative data (≥ 20 products, ≥ 10 orders, ≥ 3 users across different roles), used by the isolation tests.
-- **Cold start ≤ 10 minutes** on a clean machine with Docker, via a single documented command.
-
-### Qualitative
-
-- **Security:** no home-grown cryptography and no home-grown password handling; passkey support arrives for free; a central, auditable access policy replaces scattered `if` statements.
-- **Scalability:** every component is stateless (state lives in PostgreSQL) and therefore horizontally scalable; adding a new .NET service requires an Oathkeeper rule, not an auth implementation.
-- **GDPR compliance:** PII is concentrated in Kratos while business services operate on a pseudonymized identifier; fulfilling data-subject rights (access, rectification, erasure, portability) reduces to Kratos's Identity API plus a cascading delete of domain records. Partner access is explicitly consented to and revocable.
-- **Maintainability:** changing the permission model means changing relation tuples and a policy file — not refactoring code and redeploying every service.
-- **Educational value:** every Ory component has an ADR answering "what problem does it solve and what was the alternative", including the rationale for rejecting Ladon.
 
 ## Constraints
 
@@ -137,22 +117,11 @@ The project pursues three parallel goals:
 - **Naming:** the project name deliberately excludes the Ory mark. A `<Brand><Thing>` name reads as an official first-party component or integration, which this is not. Ory is named only in descriptive prose ("built on Ory OSS"), never in the project name, repository name, or package identifiers. The README should carry an explicit line stating the project is unaffiliated with Ory.
 - **Demo data strictly synthetic** — no real personal data in seeds or screenshots.
 
-## Working methodology
+## Delivery plan
 
-The project follows an **iterative-incremental** approach suited to a solo effort. The opening increment is a **walking skeleton** that establishes the security spine (Oathkeeper + Kratos + one .NET service) *before* any business feature — authorization is a cross-cutting concern, so anything added later is bolted on rather than built in. Every subsequent increment is a vertical slice: Angular → gateway → .NET service → data → tests.
+Working methodology, milestones, and success measures live in [ROADMAP.md](ROADMAP.md).
 
-**Core project invariant (release gate):** *no request reaches a .NET service without passing through Oathkeeper, and no vendor can see another vendor's data.* Enforced through three mechanisms: (1) an automated security test suite wired into CI as a blocking gate, (2) a checklist line in the feature issue template, and (3) an explicit rule in the new repository's `CONTRIBUTING.md` and `CLAUDE.md`.
-
-## Milestones
-
-| Milestone | Definition of done |
-|---|---|
-| **M0 — Walking skeleton** | Docker Compose brings up Kratos, Oathkeeper, PostgreSQL, and one .NET service. Angular renders login and registration on Kratos flows. A request to the API traverses the gateway and reaches the service carrying a JWT; the first negative test (hitting the service directly) passes. |
-| **M1 — Identity, complete** | Email verification, recovery, password change, TOTP and WebAuthn, social login. Separate identity schemas for customers and vendor staff. Playwright covers the flows. |
-| **M2 — Permissions (Keto)** | Relationship model for vendor organizations with owner/manager/staff roles. Oathkeeper queries Keto for decisions. Angular conditions its UI on Keto responses. Cross-vendor isolation tests green for every entity. |
-| **M3 — Marketplace domain** | Catalog, orders, and vendor accounts end-to-end, fully governed by policies. Two seeded organizations with representative data. |
-| **M4 — External integrations (Hydra)** | Hydra as the OAuth2/OIDC server, consent screen in Angular, a partner application running Authorization Code + PKCE, scopes and token revocation. The gateway accepts Kratos sessions and Hydra tokens side by side. |
-| **M5 — Hardening and release** | Full security test suite green in CI as a release gate; gateway and Keto performance measurements documented; architecture diagram, ADRs, and setup guide complete; optionally Ory Polis (SAML) as an extension. |
+**Core project invariant:** *no request reaches a .NET service without passing through Oathkeeper, and no vendor can see another vendor's data.* [CONTRIBUTING.md](CONTRIBUTING.md#the-core-architectural-rule) describes how it is enforced.
 
 ## Risks
 
