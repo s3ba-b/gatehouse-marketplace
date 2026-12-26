@@ -6,7 +6,10 @@ FROM node:22-alpine AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci
+# Use the npm version from package.json's packageManager: the one bundled with Node can
+# be older than the one that wrote package-lock.json, and `npm ci` then rejects it.
+RUN npm install -g "$(node -p "require('./package.json').packageManager")" \
+    && npm ci
 
 COPY . .
 RUN npm run build -- --configuration production
