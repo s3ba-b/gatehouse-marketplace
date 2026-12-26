@@ -9,8 +9,7 @@ authorization layer lives outside the application code, in Ory OSS components
 [ROADMAP.md](ROADMAP.md); domain/technical vocabulary in [GLOSSARY.md](GLOSSARY.md).
 
 Stack: Angular 20+ (front-end) · .NET 10 / ASP.NET Core Minimal API / EF Core
-(back-end) · Ory Kratos/Hydra/Keto/Oathkeeper · .NET Aspire (dev) + Docker Compose
-(reference run) · PostgreSQL · Redis · xUnit + Testcontainers · Playwright.
+(back-end) · Ory Kratos/Hydra/Keto/Oathkeeper · Docker Compose · PostgreSQL · Redis · xUnit + Testcontainers · Playwright.
 
 ## The core architectural rule — read this before touching anything
 
@@ -47,15 +46,12 @@ it may simply not be broken down into issues yet.
 
 ## Working with the stack
 
-- **Aspire skills are installed** under `.claude/skills/` (`aspire`,
-  `aspire-init`, `aspire-orchestration`, `aspire-monitoring`, `aspire-deployment`) —
-  consult them for AppHost setup, running/monitoring the app, and deployment; don't
-  reinvent Aspire conventions from scratch.
-- **`.mcp.json` registers the Aspire MCP server by hand.** `aspire agent init
-  --non-interactive` detects Claude Code and logs that it's wiring `.mcp.json`, but
-  silently skips writing it — the MCP step only runs through the interactive prompt.
-  If you ever regenerate agent config, verify `.mcp.json` still has the `aspire`
-  entry afterward instead of assuming the CLI wrote it.
+- **Docker Compose is the only orchestrator** (docs/adr/0002-docker-compose-only.md).
+  Kratos and Oathkeeper config lives in `infra/`. README.md "Run locally" has the
+  commands for running, developing, and debugging the Catalog service.
+- **`dotnet test` needs a running stack**, started with the `docker-compose.test.yml`
+  overlay (CONTRIBUTING.md "Running tests"). Never publish Catalog's port in the base
+  `docker-compose.yml`: that would open a way around the gateway.
 - **Formatting is CI-enforced and version-pinned.** Run `dotnet tool restore` once,
   then `dotnet csharpier check .` (or `dotnet csharpier .` to fix) before pushing
   .NET changes. Front-end changes go through `npx prettier --check .` and

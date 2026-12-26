@@ -27,12 +27,15 @@ Direct commits to `main` are not allowed; `main` is protected.
 ## Development setup
 
 Gatehouse needs Docker (the Ory components are container images, not libraries) with
-roughly 8 GB of RAM available, the .NET 10 SDK with the Aspire CLI, and Node.js 22+.
+roughly 8 GB of RAM available, the .NET 10 SDK, and Node.js 22+.
 
 ```bash
-# TODO (M0): clone, restore, bring the stack up
-aspire run
+cp .env.example .env   # once
+docker compose up -d --build
 ```
+
+README.md "Run locally" covers the required hosts-file entries, running the Storefront
+from source, and debugging the Catalog service.
 
 ## Running tests
 
@@ -44,7 +47,7 @@ docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --build --
 dotnet test
 
 # E2E (Playwright) — needs Kratos, Oathkeeper, and the Catalog service already
-# running (`aspire run`, or `docker compose up -d` — see README.md "Run locally")
+# running (the command above, or README.md "Develop")
 cd src/Storefront
 npx playwright install chromium   # once
 npm run e2e

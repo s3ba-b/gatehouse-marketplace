@@ -56,9 +56,9 @@ rationale live in [CHARTER.md](CHARTER.md); the delivery plan in [ROADMAP.md](RO
 - **Front-end:** Angular 20+ (standalone components, signals, Angular Material)
 - **Back-end:** .NET 10, ASP.NET Core Minimal API, EF Core
 - **Identity layer:** Ory Kratos, Hydra, Keto, Oathkeeper (self-hosted OSS, pinned image versions)
-- **Orchestration:** .NET Aspire for development, Docker Compose as the portable reference run
+- **Orchestration:** Docker Compose, for development, the reference run, and CI ([ADR 0002](docs/adr/0002-docker-compose-only.md))
 - **Data:** PostgreSQL (separate databases for Kratos, Hydra, Keto, and the application domain), Redis for caching
-- **Observability:** OpenTelemetry with the Aspire dashboard
+- **Observability:** OpenTelemetry (no trace viewer is wired up yet)
 - **Testing:** xUnit + Testcontainers (backend and isolation tests), Playwright (e2e for login and consent flows)
 - **Mail (dev):** MailHog / Mailslurper, so Kratos sends real verification and recovery mail
 
@@ -67,8 +67,8 @@ rationale live in [CHARTER.md](CHARTER.md); the delivery plan in [ROADMAP.md](RO
 ### Prerequisites
 
 - Docker (the Ory components are container images, not libraries) with roughly **8 GB of RAM** available
-- [.NET 10 SDK](https://dotnet.microsoft.com/download) and the [Aspire CLI](https://learn.microsoft.com/dotnet/aspire/)
-- Node.js 22+ and npm, for the Angular applications
+- [.NET 10 SDK](https://dotnet.microsoft.com/download), for working on the .NET services
+- Node.js 22+ and npm, for working on the Angular applications
 
 ### Run locally
 
@@ -84,46 +84,23 @@ on Windows) — they all resolve to loopback, no real DNS involved:
 127.0.0.1 storefront.gatehouse.test
 ```
 
-Two ways to bring the stack up, depending on what's installed:
-
-#### Option A — Aspire (for development)
-
-In two terminals:
-
-```bash
-# Terminal 1 — Kratos, PostgreSQL, Oathkeeper, and the Catalog service
-aspire run
-
-# Terminal 2 — the Storefront (Angular)
-cd src/Storefront
-npm install
-npm start
-```
-
-Open `http://storefront.gatehouse.test:4200`. The Playwright happy-path test
-(registration → login → an authenticated request through the gateway) needs the same
-two things running first:
-
-```bash
-cd src/Storefront
-npx playwright install chromium   # once
-npm run e2e
-```
-
-#### Option B — Docker Compose (portable reference run)
-
-Needs only Docker — no .NET/Aspire toolchain, no Node.js. One command, after copying
-the dev-only environment file:
+Then create the dev-only environment file (once):
 
 ```bash
 cp .env.example .env
+```
+
+#### Run everything
+
+Needs only Docker — no .NET toolchain, no Node.js:
+
+```bash
 docker compose up -d --build
 ```
 
 This builds the Catalog service and Storefront images (multi-stage Dockerfiles under
-`src/Gatehouse.Catalog/` and `src/Storefront/`) and brings up the same topology as the
-Aspire AppHost — Kratos, PostgreSQL, Oathkeeper, Catalog, Storefront — with the same
-pinned image versions and bind-mounted Kratos/Oathkeeper config. Open
+`src/Gatehouse.Catalog/` and `src/Storefront/`) and starts Kratos, PostgreSQL,
+Oathkeeper, MailHog, Catalog, and the Storefront, with the config from `infra/`. Open
 `http://storefront.gatehouse.test:4200` once every container reports healthy
 (`docker compose ps`).
 
@@ -135,6 +112,51 @@ was measured on, budget more time for that step specifically.
 
 Tear down with `docker compose down` (add `-v` to also drop the Postgres volume).
 
+#### Develop
+
+Run the backend in Docker and the Storefront from source, with live reload. Naming
+`oathkeeper` starts it and everything it depends on, but not the Storefront container,
+which would take the same port 4200 (if it is running: `docker compose stop storefront`).
+
+```bash
+docker compose up -d --build --wait oathkeeper
+
+cd src/Storefront
+npm install
+npm start
+```
+
+Open `http://storefront.gatehouse.test:4200`. The Playwright e2e tests need the same
+backend running, and start the Storefront themselves if it isn't:
+
+```bash
+cd src/Storefront
+npx playwright install chromium   # once
+npm run e2e
+```
+
+Read logs with `docker compose logs -f` (add a service name to narrow it down).
+
+#### Debug the Catalog service
+
+To hit breakpoints in the Catalog service, run it on your machine and point Oathkeeper
+at it instead of at the container:
+
+```bash
+CATALOG_UPSTREAM_URL=http://host.docker.internal:5080 docker compose up -d --wait oathkeeper
+```
+
+Then start `src/Gatehouse.Catalog` from your IDE with the `http` launch profile, or:
+
+```bash
+dotnet run --project src/Gatehouse.Catalog
+```
+
+Requests still go through Oathkeeper, so authentication behaves as usual. Go back to the
+container with `docker compose up -d --wait oathkeeper`. With Docker Engine on Linux,
+containers can't reach a service that listens only on `localhost`, so also start Catalog
+with `--urls http://0.0.0.0:5080`.
+
 #### Mail (dev)
 
 Kratos's courier is wired to send real SMTP mail to [MailHog](https://github.com/mailhog/MailHog),
@@ -142,7 +164,7 @@ a local dev-only sink — no real provider, no credentials. Registration sends a
 verification mail automatically (issue #25), and the Storefront's recovery page
 (`/recovery`, issue #26) sends a recovery mail on request. Read the delivered message,
 including the verification/recovery code, at MailHog's web UI:
-**http://localhost:8025**. Same URL under both Aspire and Docker Compose.
+**http://localhost:8025**.
 
 #### Account settings
 
@@ -162,8 +184,8 @@ Kratos registers two identity schemas (issue #23) — `customer`
 each with the profile traits its population needs (GLOSSARY.md). The Storefront
 registration flow targets the customer schema. There is no Vendor Back-office UI yet
 (that's M2, once Keto org membership exists), so a vendor-staff identity is created
-directly through Kratos's admin API instead, against the same admin port both
-orchestrators expose at `127.0.0.1:4434`:
+directly through Kratos's admin API instead, against the
+admin port at `127.0.0.1:4434`:
 
 ```bash
 curl -s -X POST http://127.0.0.1:4434/admin/identities \
