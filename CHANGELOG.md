@@ -7,7 +7,7 @@ version numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 Each closed milestone in [ROADMAP.md](ROADMAP.md) gets its own release: M0 is 0.1.0, M1
 will be 0.2.0. Before 1.0.0, any release may contain breaking changes.
 
-## [0.1.0] - Unreleased
+## [0.1.0] - 2026-12-26
 
 The first release. It contains all of milestone M0 and the finished part of M1.
 
@@ -46,3 +46,5 @@ address.
 - Two-factor login (TOTP), passkeys, and social login aren't available yet. They are
   the rest of M1.
 - Products are hardcoded. Orders and vendor accounts don't exist yet.
+
+[0.1.0]: https://github.com/s3ba-b/gatehouse-marketplace/releases/tag/v0.1.0
