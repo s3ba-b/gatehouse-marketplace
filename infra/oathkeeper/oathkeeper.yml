@@ -1,6 +1,10 @@
 serve:
   proxy:
     port: 4455
+    # Browsers reach Oathkeeper directly on :4455, so any X-Forwarded-* header comes
+    # from the client and could be spoofed. false (also the default) makes Oathkeeper
+    # drop them. Set to true only behind a reverse proxy that overwrites these headers.
+    trust_forwarded_headers: false
     cors:
       enabled: true
       # Browsers reject a wildcard origin on credentialed (cookie-carrying)
