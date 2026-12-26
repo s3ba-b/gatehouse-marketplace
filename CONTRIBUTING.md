@@ -158,6 +158,20 @@ vendor-scoped entity:
   never in a hand-rolled `if` inside a service. Services enforce decisions; they do
   not make them.
 
+## Changing the project charter
+
+[CHARTER.md](CHARTER.md) is a living document, but it is also the reference point for
+scope and success, so change it deliberately. Put each kind of change where it belongs:
+
+| What changes | Where it goes |
+|---|---|
+| Objectives, scope, success measures, main constraints | `CHARTER.md`, in its own PR that explains why |
+| A technology choice and its rationale | An ADR in `docs/adr/`; at most a short mention with a link in `CHARTER.md` |
+| A version number | `docker-compose.yml` or the package file, and an ADR if the choice needs explaining; not `CHARTER.md` |
+| A risk | The risks table in `CHARTER.md`, without version numbers |
+
+Never relax a success measure just because the project is missing it.
+
 ## Code style
 
 - Follow the conventions of the language/framework in use, and run the project's
