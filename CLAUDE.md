@@ -40,7 +40,8 @@ it may simply not be broken down into issues yet.
 
 - **Docker Compose is the only orchestrator** (docs/adr/0002-docker-compose-only.md).
   Kratos and Oathkeeper config lives in `infra/`. README.md "Run locally" has the
-  commands for running, developing, and debugging the Catalog service.
+  commands for running the stack; CONTRIBUTING.md "Development setup" covers developing
+  and debugging.
 - **`dotnet test` needs a running stack**, started with the `docker-compose.test.yml`
   overlay (CONTRIBUTING.md "Running tests"). Never publish Catalog's port in the base
   `docker-compose.yml`: that would open a way around the gateway.

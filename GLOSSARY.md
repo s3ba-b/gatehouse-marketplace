@@ -48,8 +48,7 @@ or Hydra token?), an **authorizer** (ask Keto), and a **mutator** (mint a signed
 JWT for the downstream service).
 
 **Ory Ladon** — a Go authorization *library*, functionally superseded by Keto.
-Deliberately rejected here: Keto covers the same need as a separate server, while a Go
-library does not fit a .NET project.
+Deliberately rejected here; [ADR 0003](docs/adr/0003-ory-components.md) explains why.
 
 **Ory Polis** — SAML / enterprise SSO. Out of scope until an enterprise vendor with
 its own IdP appears (M5+).

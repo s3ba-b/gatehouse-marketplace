@@ -238,7 +238,7 @@ jobs:
       # Requesting oathkeeper is enough: depends_on pulls in kratos and catalog,
       # which pull in postgres, kratos-migrate, and mailhog. storefront is
       # deliberately left out — Playwright runs its own dev server below, the
-      # same way README.md "Develop" works, so the spec always exercises the
+      # same way CONTRIBUTING.md "Develop" works, so the spec always exercises the
       # latest build rather than whatever the storefront image last baked in.
       - name: Boot the backend (Docker Compose)
         run: docker compose up -d --build --wait oathkeeper

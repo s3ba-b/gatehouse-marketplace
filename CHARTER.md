@@ -68,14 +68,14 @@ The project pursues three parallel goals:
 - Token revocation, so a partner's access can be cut off without touching any user's password.
 
 **Deliberately rejected / out of scope**
-- **Ory Ladon** — a Go library, functionally superseded by Keto; using it in a .NET project would be an anachronism. The decision and its rationale go into an ADR, because "why not Ladon?" is a question that comes up often.
+- **Ory Ladon** — a Go library, functionally superseded by Keto; using it in a .NET project would be an anachronism. Rationale in [ADR 0003](docs/adr/0003-ory-components.md).
 - **Ory Polis (SAML / enterprise SSO)** — an optional extension (M5+), worth adding only once an enterprise vendor with its own IdP enters the picture.
 
 ### Technologies and tools beyond Ory
 
 | Layer | Choice | Rationale |
 |---|---|---|
-| Front-end | Angular 20+, standalone components, signals, Angular Material | Required stack; the SPA consumes the Kratos and Hydra APIs directly |
+| Front-end | Angular 20+, standalone components, signals, Tailwind CSS | Required stack; the SPA consumes the Kratos and Hydra APIs directly |
 | Back-end | .NET 10, ASP.NET Core Minimal API, EF Core | Required stack |
 | Orchestration | Docker Compose (development, reference run, CI) | One definition of the topology, and portable: the Ory components are container images rather than .NET projects. Rationale in ADR 0002 |
 | Databases | PostgreSQL — separate databases for Kratos, Hydra, Keto, and the application domain | Ory's recommendation; separates PII from business data |

@@ -75,8 +75,9 @@ issue in the milestone that delivers it.
   consented to and revocable. Details in [PRIVACY.md](PRIVACY.md).
 - **Maintainability:** changing permissions means changing relation tuples and a policy
   file, not refactoring code and redeploying every service.
-- **Educational value:** an ADR per Ory component answers "what problem does it solve
-  and what was the alternative", including why Ladon was rejected.
+- **Educational value:** [ADR 0003](docs/adr/0003-ory-components.md) answers "what
+  problem does it solve and what was the alternative" for every Ory component, including
+  why Ladon was rejected.
 
 ## How to start the next milestone
 
