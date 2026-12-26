@@ -156,6 +156,12 @@ jobs:
           cache: npm
           cache-dependency-path: src/Storefront/package-lock.json
 
+      # Node's bundled npm can be older than the one that wrote package-lock.json,
+      # and `npm ci` then rejects the file. package.json's packageManager is the
+      # single source of the version.
+      - name: Use the project's npm version
+        run: npm install -g "$(node -p "require('./package.json').packageManager")"
+
       - name: Install
         run: npm ci
 
@@ -248,6 +254,11 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: src/Storefront/package-lock.json
+
+      # Same reason as in the frontend job.
+      - name: Use the project's npm version
+        working-directory: src/Storefront
+        run: npm install -g "$(node -p "require('./package.json').packageManager")"
 
       - name: Install
         working-directory: src/Storefront
