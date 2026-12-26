@@ -62,7 +62,10 @@ jobs:
     name: Docs and secret hygiene
     runs-on: ubuntu-latest
     steps:
+      # Full history: the sign-off check below reads every commit in the PR.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       # The repo must stay self-contained: a contributor who only has this
       # repository needs all of these to get oriented.
@@ -95,6 +98,35 @@ jobs:
             echo "::error::a secret-bearing file is tracked in git"
             exit 1
           fi
+
+      # CONTRIBUTING.md "Contributor sign-off (DCO)": required from everyone except the
+      # maintainer. Dependabot is exempt because it isn't a person making a declaration.
+      - name: Outside contributions are signed off (DCO)
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.user.login != github.repository_owner &&
+          github.event.pull_request.user.login != 'dependabot[bot]'
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          missing=0
+          commits="$(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA")"
+          for c in $commits; do
+            email="$(git show -s --format=%ae "$c")"
+            signoffs="$(git show -s --format='%(trailers:key=Signed-off-by,valueonly)' "$c")"
+            if ! grep -qiF "<$email>" <<< "$signoffs"; then
+              echo "::error::commit ${c:0:7} has no Signed-off-by line for its author, $email"
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "See CONTRIBUTING.md, Contributor sign-off (DCO). To sign off every commit:"
+            echo "  git rebase --signoff $(git merge-base "$BASE_SHA" "$HEAD_SHA")"
+            echo "  git push --force-with-lease"
+          fi
+          exit $missing
 
   backend:
     name: Backend (.NET)
