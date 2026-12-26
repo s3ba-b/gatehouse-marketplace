@@ -26,17 +26,47 @@ updates:
       - dependency-name: "Microsoft.Bcl.Cryptography"
         update-types: ["version-update:semver-major"]
 
-  # Front-end — Angular SPAs (storefront, vendor back-office, login/consent UI).
+  # Front-end — Angular SPAs (storefront; add vendor back-office, login/consent UI
+  # here when they land).
   - package-ecosystem: "npm"
-    directory: "/"
+    directory: "/src/Storefront"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    # A dependency joins the first group it matches, so the order matters.
+    groups:
+      # Angular packages must move together, majors included. Apply a major with
+      # `ng update` rather than merging the PR as is: it also runs code migrations.
+      angular:
+        patterns: ["@angular/*", "angular-eslint"]
+      npm-minor-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    # Each Angular version supports only a narrow TypeScript range, so TypeScript
+    # moves together with Angular, by hand.
+    ignore:
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
-  # Ory component images are pinned deliberately (configuration formats have
-  # changed between releases) — Dependabot proposes the bump, we merge it in a
-  # controlled window with the config smoke tests green.
+  # Base images of the Dockerfiles we build.
   - package-ecosystem: "docker"
+    directories:
+      - "/src/Gatehouse.Catalog"
+      - "/src/Storefront"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    # Must match the projects' target framework. Remove when moving to .NET 11.
+    ignore:
+      - dependency-name: "dotnet/*"
+        update-types: ["version-update:semver-major"]
+
+  # Images in docker-compose.yml. Ory component images are pinned deliberately
+  # (configuration formats have changed between releases) — Dependabot proposes the
+  # bump, we merge it in a controlled window with the config smoke tests green. Not
+  # grouped, so each component gets its own review. A PostgreSQL major can't read an
+  # existing data volume, which CI doesn't show because it starts with an empty one.
+  - package-ecosystem: "docker-compose"
     directory: "/"
     schedule:
       interval: "weekly"
