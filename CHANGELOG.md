@@ -43,8 +43,8 @@ address.
 
 - The gateway lets every logged-in user through. Permission checks through Keto come
   in M2.
-- Two-factor login (TOTP), passkeys, and social login aren't available yet. They are
-  the rest of M1.
+- Two-factor login (TOTP), passkeys, and social login aren't available yet. TOTP is
+  the rest of M1; passkeys and social login are optional and not tied to a milestone.
 - Products are hardcoded. Orders and vendor accounts don't exist yet.
 
 [0.1.0]: https://github.com/s3ba-b/gatehouse-marketplace/releases/tag/v0.1.0
