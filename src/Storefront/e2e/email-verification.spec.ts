@@ -1,6 +1,6 @@
 import { APIRequestContext, expect, test } from '@playwright/test';
 
-// MailHog's own port (docker-compose.yml / AppHost.cs), not proxied through the
+// MailHog's own port (docker-compose.yml), not proxied through the
 // Storefront or gateway — same URL README.md "Mail (dev)" tells a human to open.
 const MAILHOG_API = 'http://localhost:8025/api/v2/messages';
 const KRATOS_PUBLIC_URL = 'http://kratos.gatehouse.test:4433';
@@ -27,7 +27,7 @@ async function messagesFor(
 // Registration alone already triggers one verification mail, and the test below
 // requests a second one from the Storefront verification page — so "the code
 // MailHog received" is ambiguous by arrival order alone: the courier dispatches
-// asynchronously (kratos.yml / AppHost.cs's --watch-courier runs it as a
+// asynchronously (docker-compose.yml's --watch-courier runs it as a
 // background loop, not inline with the request that enqueued the mail — verified
 // against a real container), so the first mail's actual delivery can still be in
 // flight when the second one is requested, and a timestamp cutoff can't tell them

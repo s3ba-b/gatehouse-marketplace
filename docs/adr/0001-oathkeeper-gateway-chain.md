@@ -6,6 +6,11 @@ Accepted (M0). The authorizer described here is a documented placeholder — see
 "Placeholder authorizer" below — expected to be superseded in M2 without
 revisiting the rest of this decision.
 
+Amended by [ADR 0002](0002-docker-compose-only.md): Aspire is gone, the config
+directory is now `infra/oathkeeper/`, and the Catalog upstream address comes from
+`docker-compose.yml`. The `sed` rendering described below stays, so that address can
+be overridden per run.
+
 ## Context
 
 CHARTER.md's core invariant is that no request reaches a .NET service without

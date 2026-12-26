@@ -5,7 +5,7 @@ updates:
     schedule:
       interval: "weekly"
 
-  # Backend — .NET 10 services, Aspire AppHost, test projects.
+  # Backend — .NET 10 services and test projects.
   - package-ecosystem: "nuget"
     directory: "/"
     schedule:

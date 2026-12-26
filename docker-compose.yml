@@ -1,8 +1,8 @@
-# Portable reference run (CHARTER.md / issue #11) — mirrors the topology
-# orchestrated by src/Gatehouse.AppHost/AppHost.cs (Aspire is for development; this
-# is the single-command, Docker-only path). Keep the two in sync: same image tags,
-# same bind-mounted Kratos/Oathkeeper config, same access-rules.json.tmpl
-# substitution trick, same gatehouse.test hosts-file requirement (README.md).
+# The only definition of the local topology (docs/adr/0002-docker-compose-only.md),
+# used for development, the reference run, and CI. Needs the gatehouse.test
+# hosts-file entries (README.md "Run locally"). Ory image versions are pinned
+# deliberately (CHARTER.md): bump them only via a reviewed change against the
+# component's changelog.
 services:
   postgres:
     image: postgres:18.4
@@ -27,7 +27,7 @@ services:
   kratos-migrate:
     image: oryd/kratos:v26.2.0
     volumes:
-      - ./src/Gatehouse.AppHost/kratos:/etc/config/kratos:ro
+      - ./infra/kratos:/etc/config/kratos:ro
     environment:
       DSN: postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/kratos?sslmode=disable&max_conns=20&max_idle_conns=4
     command: ["migrate", "sql", "-e", "--yes"]
@@ -60,13 +60,18 @@ services:
   kratos:
     image: oryd/kratos:v26.2.0
     volumes:
-      - ./src/Gatehouse.AppHost/kratos:/etc/config/kratos:ro
+      - ./infra/kratos:/etc/config/kratos:ro
     environment:
       DSN: postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/kratos?sslmode=disable&max_conns=20&max_idle_conns=4
-    # --dev: see the comment on this same flag in AppHost.cs (non-Secure cookies for
-    # plain-http gatehouse.test). --watch-courier: same file, same comment — without
-    # it queued courier mail (e.g. verification, issue #25) is never dispatched.
+    # --dev: without it Kratos marks its session/CSRF cookies Secure, which browsers
+    # refuse to send back over the plain-http gatehouse.test subdomains this local
+    # setup uses. Dev-only, same posture as the committed secrets in kratos.yml.
+    # --watch-courier: without it Kratos enqueues courier mail (e.g. verification,
+    # issue #25) but never dispatches it. Fine as a background task in the same
+    # process, because this is a single-instance setup.
     command: ["serve", "--dev", "--watch-courier", "--config", "/etc/config/kratos/kratos.yml"]
+    # Fixed ports: kratos.yml's base_url bakes them in, and self-service flows
+    # redirect to it.
     ports:
       - "4433:4433"
       - "4434:4434"
@@ -112,21 +117,25 @@ services:
       timeout: 3s
       retries: 10
 
-  # Gateway in front of the Catalog service (issue #7 / ADR 0001) — see the matching
-  # comment in AppHost.cs. The catalog upstream address is fixed here (compose
-  # service name + port), unlike Aspire where it's only known once the container
-  # tunnel to the host-process project resolves, but the substitution mechanism is
-  # kept identical so access-rules.json.tmpl stays the single source of truth.
+  # Gateway in front of the Catalog service (issue #7 / ADR 0001): Kratos session
+  # cookie -> placeholder allow-all authorizer (Keto lands in M2) -> signed id_token
+  # mutator. Oathkeeper's rule schema can't expand environment variables, so the
+  # upstream address is rendered into the template at container start. Override
+  # CATALOG_UPSTREAM_URL to send traffic to a Catalog running in your IDE
+  # (README.md "Debug the Catalog service").
   oathkeeper:
     image: oryd/oathkeeper:v0.40.9
     volumes:
-      - ./src/Gatehouse.AppHost/oathkeeper:/etc/config/oathkeeper:ro
+      - ./infra/oathkeeper:/etc/config/oathkeeper:ro
     entrypoint: ["sh", "-c"]
     command:
       - |
-        sed "s#__CATALOG_UPSTREAM_URL__#http://catalog:8080#" \
+        sed "s#__CATALOG_UPSTREAM_URL__#${CATALOG_UPSTREAM_URL:-http://catalog:8080}#" \
           /etc/config/oathkeeper/access-rules.json.tmpl > /tmp/access-rules.json &&
         exec oathkeeper serve --config /etc/config/oathkeeper/oathkeeper.yml
+    # Docker Desktop resolves this name by itself; Docker Engine on Linux doesn't.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "4455:4455"
       - "4456:4456"

@@ -122,8 +122,20 @@ jobs:
       - name: Build
         run: dotnet build --no-restore --configuration Release
 
+      # The security tests call a running stack (CONTRIBUTING.md "Running tests").
+      # The test overlay publishes Catalog on loopback so they can bypass the
+      # gateway. .env.example holds only the dev-only, already-committed default.
+      - name: Boot the backend (Docker Compose)
+        run: |
+          cp .env.example .env
+          docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --build --wait oathkeeper
+
       - name: Test
         run: dotnet test --no-build --configuration Release --verbosity normal
+
+      - name: Tear down the backend
+        if: always()
+        run: docker compose -f docker-compose.yml -f docker-compose.test.yml down -v
 
   frontend:
     name: Front-end (Angular)
@@ -176,16 +188,26 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
-      # Testcontainers brings up the Ory components and PostgreSQL; Docker is
-      # available on the GitHub-hosted runner out of the box.
+      # The security tests call a running stack (CONTRIBUTING.md "Running tests").
+      # The test overlay publishes Catalog on loopback so they can bypass the
+      # gateway. .env.example holds only the dev-only, already-committed default.
+      - name: Boot the backend (Docker Compose)
+        run: |
+          cp .env.example .env
+          docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --build --wait oathkeeper
+
       - name: Run the security test suite
         run: dotnet test --configuration Release --filter "Category=Security|Category=Isolation" --verbosity normal
+
+      - name: Tear down the backend
+        if: always()
+        run: docker compose -f docker-compose.yml -f docker-compose.test.yml down -v
 
   # ---------------------------------------------------------------------------
   # M1 DoD requires "Playwright covers the flows" to stay true over time, not
   # just at the moment a flow spec is written (issue #24) — so this gate boots
   # the same topology as the Docker Compose reference run (README.md "Run
-  # locally", Option B) and runs the suite against it. Gated on backend+frontend
+  # locally") and runs the suite against it. Gated on backend+frontend
   # passing first: it is the most expensive job (image builds + full stack
   # boot), so a PR that's already red on formatting/build/unit tests fails fast
   # without paying for it.
@@ -216,7 +238,7 @@ jobs:
       # Requesting oathkeeper is enough: depends_on pulls in kratos and catalog,
       # which pull in postgres, kratos-migrate, and mailhog. storefront is
       # deliberately left out — Playwright runs its own dev server below, the
-      # same way Option A (Aspire) works, so the spec always exercises the
+      # same way README.md "Develop" works, so the spec always exercises the
       # latest build rather than whatever the storefront image last baked in.
       - name: Boot the backend (Docker Compose)
         run: docker compose up -d --build --wait oathkeeper

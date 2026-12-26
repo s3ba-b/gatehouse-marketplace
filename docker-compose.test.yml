@@ -1,0 +1,9 @@
+# Overlay for the security tests (tests/Gatehouse.Catalog.SecurityTests, issue #74).
+# They must call Catalog directly, bypassing Oathkeeper, to prove it rejects such
+# requests. The base docker-compose.yml deliberately leaves Catalog unpublished, so
+# only this overlay exposes it, and only on loopback. See CONTRIBUTING.md
+# "Running tests" for the command.
+services:
+  catalog:
+    ports:
+      - "127.0.0.1:5081:8080"

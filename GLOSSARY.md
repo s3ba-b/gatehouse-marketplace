@@ -106,12 +106,12 @@ half of the project's highest-severity risk; **cross-vendor data leak** is the o
 
 ## Stack
 
-**.NET Aspire** — the orchestration and dashboard layer used for development
-(`aspire run`). **Docker Compose** is the portable reference run, needed because the
-Ory components are container images and cannot run inside a .NET process.
+**Docker Compose** — starts the whole local topology, for development, the reference
+run, and CI. The Ory components are container images and cannot run inside a .NET
+process. Why there is no second orchestrator: ADR 0002.
 
-**Testcontainers** — spins up real PostgreSQL and Ory containers inside the xUnit
-test run, so isolation and bypass tests exercise the actual gateway rather than a mock.
+**Testcontainers** — spins up real containers from inside an xUnit test run. Not used
+yet: the gateway-bypass tests exercise the real gateway in the Docker Compose stack.
 
 **Playwright** — drives a real browser for the login and consent e2e flows.
 

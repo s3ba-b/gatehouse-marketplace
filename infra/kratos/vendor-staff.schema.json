@@ -1,5 +1,5 @@
 {
-  "$id": "https://raw.githubusercontent.com/s3ba-b/gatehouse-marketplace/main/src/Gatehouse.AppHost/kratos/vendor-staff.schema.json",
+  "$id": "https://raw.githubusercontent.com/s3ba-b/gatehouse-marketplace/main/infra/kratos/vendor-staff.schema.json",
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Vendor Staff",
   "description": "A person belonging to a vendor organization (GLOSSARY.md). Org membership and role (owner/manager/staff) are Keto relation tuples, not identity traits (M2) — this schema only carries the profile fields a staff account needs.",
