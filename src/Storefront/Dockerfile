@@ -14,6 +14,14 @@ RUN npm install -g "$(node -p "require('./package.json').packageManager")" \
 COPY . .
 RUN npm run build -- --configuration production
 
+# The bundled libraries' licenses require their text to travel with the code. Angular
+# writes it next to browser/, not into it, and covers only the JavaScript libraries, so
+# add Tailwind CSS, whose code ends up in the stylesheet. Served at /3rdpartylicenses.txt.
+RUN { cat dist/Storefront/3rdpartylicenses.txt \
+    && printf '\nPackage: tailwindcss\nLicense: "MIT"\n\n' \
+    && cat node_modules/tailwindcss/LICENSE; } \
+    > dist/Storefront/browser/3rdpartylicenses.txt
+
 FROM nginx:1.27-alpine AS final
 COPY --from=build /app/dist/Storefront/browser /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
