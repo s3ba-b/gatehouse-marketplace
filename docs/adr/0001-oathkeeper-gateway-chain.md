@@ -11,6 +11,11 @@ directory is now `infra/oathkeeper/`, and the Catalog upstream address comes fro
 `docker-compose.yml`. The `sed` rendering described below stays, so that address can
 be overridden per run.
 
+Amended by issue #73: Oathkeeper moved from `v0.40.9` to `v26.2.0`. The chain and the
+config format are unchanged. The version risk under "Consequences" is lower than when
+this was accepted, because Oathkeeper now shares one release schedule with Kratos,
+Hydra, and Keto.
+
 ## Context
 
 CHARTER.md's core invariant is that no request reaches a .NET service without
@@ -82,9 +87,10 @@ choices are not expected to change alongside it.
   (authenticator → authorizer → mutator), so adding a new rule is a config
   change to `access-rules.json.tmpl`, not new C#.
 - Because access rules are data, swapping Oathkeeper for a different proxy later
-  (CHARTER.md's noted risk: Oathkeeper's slower pace of development) only
-  requires re-expressing this same rule set against the new proxy's schema, not
-  redesigning the authorization model.
+  (CHARTER.md's noted risk: Oathkeeper's historically slower development, reduced
+  since `v25.4.0`) only requires re-expressing this same rule set against the new
+  proxy's schema, not redesigning the authorization model. The exit path stays Envoy
+  with `ext_authz` to Keto.
 - The `sed`-based template rendering is a stopgap for the one value that must
   vary per run (the Catalog upstream address) under M0's constraints. If more
   such values appear as more services join the gateway, this ADR's rendering

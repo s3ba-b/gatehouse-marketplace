@@ -2,7 +2,9 @@
 # used for development, the reference run, and CI. Needs the gatehouse.test
 # hosts-file entries (README.md "Run locally"). Ory image versions are pinned
 # deliberately (CHARTER.md): bump them only via a reviewed change against the
-# component's changelog.
+# component's changelog. Ory versions all components together (YY.Q.N) and cuts
+# about two OSS releases a year: v25.4.0 in Nov 2025, v26.2.0 in Mar 2026. Review
+# the pins when the next one lands. v26.3.x patches are enterprise-only.
 services:
   postgres:
     image: postgres:18.4
@@ -124,7 +126,7 @@ services:
   # CATALOG_UPSTREAM_URL to send traffic to a Catalog running in your IDE
   # (README.md "Debug the Catalog service").
   oathkeeper:
-    image: oryd/oathkeeper:v0.40.9
+    image: oryd/oathkeeper:v26.2.0
     volumes:
       - ./infra/oathkeeper:/etc/config/oathkeeper:ro
     entrypoint: ["sh", "-c"]
