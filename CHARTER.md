@@ -77,10 +77,10 @@ The project pursues three parallel goals:
 |---|---|---|
 | Front-end | Angular 20+, standalone components, signals, Angular Material | Required stack; the SPA consumes the Kratos and Hydra APIs directly |
 | Back-end | .NET 10, ASP.NET Core Minimal API, EF Core | Required stack |
-| Orchestration | .NET Aspire (dev) plus Docker Compose (reference run) | Aspire provides the dashboard and service discovery; Compose guarantees portability, since the Ory components are container images rather than .NET projects |
+| Orchestration | Docker Compose (development, reference run, CI) | One definition of the topology, and portable: the Ory components are container images rather than .NET projects. Rationale in ADR 0002 |
 | Databases | PostgreSQL — separate databases for Kratos, Hydra, Keto, and the application domain | Ory's recommendation; separates PII from business data |
 | Cache / sessions | Redis | Catalog and authorization-decision caching |
-| Observability | OpenTelemetry plus the Aspire dashboard (optionally Jaeger) | A trace spanning Oathkeeper → .NET makes the gateway's real overhead visible |
+| Observability | OpenTelemetry (optionally with Jaeger as the viewer) | A trace spanning Oathkeeper → .NET makes the gateway's real overhead visible |
 | Testing | xUnit with Testcontainers (backend, including isolation tests), Playwright (e2e for login and consent flows) | Security scenarios must be tested automatically, not clicked through |
 | Email (dev) | MailHog / Mailslurper | Kratos sends real verification and recovery mail |
 | CI | GitHub Actions: build, tests, and a formatting gate (CSharpier / Prettier + ESLint) | Per the standard bootstrap setup |
@@ -116,7 +116,7 @@ The project pursues three parallel goals:
 - **Kratos and Hydra ship no UI** — login, registration, recovery, and consent interfaces must be built in full in Angular. That is an advantage (complete control) but also a real front-end cost.
 - **Kratos flows are stateful and cookie-based** — the SPA and the API must share a base domain (via subdomains), otherwise SameSite and CORS problems appear. This forces a specific DNS topology both locally and in deployment.
 - **Making Kratos sessions and Hydra tokens coexist** in a single gateway is the hardest configuration element — it requires a chain of authenticators, not a single rule.
-- **Ory component versions must be pinned** in Compose/Aspire; configuration-format changes have occurred between releases.
+- **Ory component versions must be pinned** in Docker Compose; configuration-format changes have occurred between releases.
 
 ### Organizational
 
@@ -147,7 +147,7 @@ The project follows an **iterative-incremental** approach suited to a solo effor
 
 | Milestone | Definition of done |
 |---|---|
-| **M0 — Walking skeleton** | Compose/Aspire brings up Kratos, Oathkeeper, PostgreSQL, and one .NET service. Angular renders login and registration on Kratos flows. A request to the API traverses the gateway and reaches the service carrying a JWT; the first negative test (hitting the service directly) passes. |
+| **M0 — Walking skeleton** | Docker Compose brings up Kratos, Oathkeeper, PostgreSQL, and one .NET service. Angular renders login and registration on Kratos flows. A request to the API traverses the gateway and reaches the service carrying a JWT; the first negative test (hitting the service directly) passes. |
 | **M1 — Identity, complete** | Email verification, recovery, password change, TOTP and WebAuthn, social login. Separate identity schemas for customers and vendor staff. Playwright covers the flows. |
 | **M2 — Permissions (Keto)** | Relationship model for vendor organizations with owner/manager/staff roles. Oathkeeper queries Keto for decisions. Angular conditions its UI on Keto responses. Cross-vendor isolation tests green for every entity. |
 | **M3 — Marketplace domain** | Catalog, orders, and vendor accounts end-to-end, fully governed by policies. Two seeded organizations with representative data. |

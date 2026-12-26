@@ -30,7 +30,7 @@ regrettable compromise.
 
 | Milestone | Definition of done |
 |---|---|
-| **M0 — Walking skeleton** | Compose/Aspire brings up Kratos, Oathkeeper, PostgreSQL, and one .NET service. Angular renders login and registration on Kratos flows. A request to the API traverses the gateway and reaches the service carrying a JWT; the first negative test (hitting the service directly) passes. |
+| **M0 — Walking skeleton** | Docker Compose brings up Kratos, Oathkeeper, PostgreSQL, and one .NET service. Angular renders login and registration on Kratos flows. A request to the API traverses the gateway and reaches the service carrying a JWT; the first negative test (hitting the service directly) passes. |
 | **M1 — Identity, complete** | Email verification, recovery, password change, TOTP and WebAuthn, social login. Separate identity schemas for customers and vendor staff. Playwright covers the flows. |
 | **M2 — Permissions (Keto)** | Relationship model for vendor organizations with owner/manager/staff roles. Oathkeeper queries Keto for decisions. Angular conditions its UI on Keto responses. Cross-vendor isolation tests green for every entity. |
 | **M3 — Marketplace domain** | Catalog, orders, and vendor accounts end-to-end, fully governed by policies. Two seeded organizations with representative data. |

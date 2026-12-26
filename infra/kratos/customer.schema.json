@@ -1,5 +1,5 @@
 {
-  "$id": "https://raw.githubusercontent.com/s3ba-b/gatehouse-marketplace/main/src/Gatehouse.AppHost/kratos/customer.schema.json",
+  "$id": "https://raw.githubusercontent.com/s3ba-b/gatehouse-marketplace/main/infra/kratos/customer.schema.json",
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Customer",
   "description": "Retail buyer. Belongs to no vendor organization (GLOSSARY.md); org membership and roles are vendor-staff.schema.json's concern.",
