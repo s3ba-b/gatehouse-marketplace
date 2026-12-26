@@ -27,7 +27,7 @@ services:
   kratos-migrate:
     image: oryd/kratos:v26.2.0
     volumes:
-      - ./src/Gatehouse.AppHost/kratos:/etc/config/kratos:ro
+      - ./infra/kratos:/etc/config/kratos:ro
     environment:
       DSN: postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/kratos?sslmode=disable&max_conns=20&max_idle_conns=4
     command: ["migrate", "sql", "-e", "--yes"]
@@ -60,7 +60,7 @@ services:
   kratos:
     image: oryd/kratos:v26.2.0
     volumes:
-      - ./src/Gatehouse.AppHost/kratos:/etc/config/kratos:ro
+      - ./infra/kratos:/etc/config/kratos:ro
     environment:
       DSN: postgres://postgres:${POSTGRES_PASSWORD}@postgres:5432/kratos?sslmode=disable&max_conns=20&max_idle_conns=4
     # --dev: see the comment on this same flag in AppHost.cs (non-Secure cookies for
@@ -120,7 +120,7 @@ services:
   oathkeeper:
     image: oryd/oathkeeper:v0.40.9
     volumes:
-      - ./src/Gatehouse.AppHost/oathkeeper:/etc/config/oathkeeper:ro
+      - ./infra/oathkeeper:/etc/config/oathkeeper:ro
     entrypoint: ["sh", "-c"]
     command:
       - |

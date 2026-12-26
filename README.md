@@ -156,9 +156,9 @@ returns to the settings page to save.
 #### Identity schemas
 
 Kratos registers two identity schemas (issue #23) — `customer`
-([customer.schema.json](src/Gatehouse.AppHost/kratos/customer.schema.json), the
+([customer.schema.json](infra/kratos/customer.schema.json), the
 `default_schema_id`) and `vendor-staff`
-([vendor-staff.schema.json](src/Gatehouse.AppHost/kratos/vendor-staff.schema.json)) —
+([vendor-staff.schema.json](infra/kratos/vendor-staff.schema.json)) —
 each with the profile traits its population needs (GLOSSARY.md). The Storefront
 registration flow targets the customer schema. There is no Vendor Back-office UI yet
 (that's M2, once Keto org membership exists), so a vendor-staff identity is created

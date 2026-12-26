@@ -55,7 +55,7 @@ var mailhog = builder
     .WithHttpEndpoint(port: 8025, targetPort: 8025, name: "ui", isProxied: false)
     .WithHttpHealthCheck(endpointName: "ui");
 
-var kratosConfigPath = Path.Combine(builder.AppHostDirectory, "kratos");
+var kratosConfigPath = Path.Combine(builder.AppHostDirectory, "..", "..", "infra", "kratos");
 
 var kratosMigrate = builder
     .AddContainer("kratos-migrate", kratosImage, kratosImageTag)
@@ -91,7 +91,7 @@ var kratos = builder
 // is the only intended way in; nothing else in the app model routes to it.
 var catalog = builder.AddProject<Projects.Gatehouse_Catalog>("catalog");
 
-var oathkeeperConfigPath = Path.Combine(builder.AppHostDirectory, "oathkeeper");
+var oathkeeperConfigPath = Path.Combine(builder.AppHostDirectory, "..", "..", "infra", "oathkeeper");
 
 // Gateway in front of the Catalog service (issue #7 / ADR 0001): Kratos session
 // cookie -> placeholder allow-all authorizer (Keto lands in M2) -> signed id_token
