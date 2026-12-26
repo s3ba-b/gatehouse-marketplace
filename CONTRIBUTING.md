@@ -195,7 +195,9 @@ Please do not file security vulnerabilities as public issues. See
 
 ## Contributor sign-off (DCO)
 
-Contributions are accepted under the
+Contributions from anyone other than the project maintainer are accepted under the
 [Developer Certificate of Origin](https://developercertificate.org/). Sign off
 your commits with `git commit -s` to certify you wrote the contribution (or have
-the right to submit it) and agree to license it under this project's license.
+the right to submit it) and agree to license it under this project's license. The
+maintainer's own commits don't need a sign-off. CI checks every commit in a pull request
+from anyone else, and a missing sign-off blocks the merge.
