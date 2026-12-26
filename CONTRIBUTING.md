@@ -37,7 +37,10 @@ aspire run
 ## Running tests
 
 ```bash
-# Backend (unit + Aspire/Testcontainers integration tests, incl. the security gate)
+# Backend, incl. the security gate. The tests call a running stack and fail if it is
+# down. docker-compose.test.yml publishes Catalog on 127.0.0.1:5081, so the tests can
+# bypass the gateway. Needs a .env file (`cp .env.example .env`).
+docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --build --wait oathkeeper
 dotnet test
 
 # E2E (Playwright) — needs Kratos, Oathkeeper, and the Catalog service already
