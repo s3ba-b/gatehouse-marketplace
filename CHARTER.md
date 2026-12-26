@@ -47,8 +47,8 @@ The project pursues three parallel goals:
 
 **Identity and authentication (Ory Kratos)**
 - Registration, login, email verification, account recovery, and password change — self-service flows with the UI living in Angular.
-- **Multi-factor authentication:** TOTP and WebAuthn/passkeys; a step-up (AAL2) requirement for sensitive operations such as vendor payouts.
-- Social login (OIDC: Google/GitHub) as an alternative method.
+- **Multi-factor authentication:** TOTP; a step-up (AAL2) requirement for sensitive operations such as vendor payouts.
+- Optional: WebAuthn/passkeys, and social login (OIDC: Google/GitHub) as an alternative method.
 - Configurable identity schemas — different profile fields for a retail customer than for vendor staff.
 
 **Authorization and permissions (Ory Keto)**
