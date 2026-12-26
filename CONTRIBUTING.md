@@ -46,6 +46,9 @@ from source, and debugging the Catalog service.
 docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --build --wait oathkeeper
 dotnet test
 
+# Storefront unit tests — no running stack needed
+(cd src/Storefront && npm install && npm test -- --watch=false)
+
 # E2E (Playwright) — needs Kratos, Oathkeeper, and the Catalog service already
 # running (the command above, or README.md "Develop")
 cd src/Storefront

@@ -203,8 +203,8 @@ to Ory Kratos and Hydra directly for identity flows, and to the .NET services on
 through Ory Oathkeeper, which authenticates the caller, asks Keto for an authorization
 decision, and mints a short-lived JWT for the downstream service.
 
-Architecture Decision Records justify every Ory component chosen — including the ones
-deliberately rejected (Ladon, and Polis until an enterprise IdP appears).
+Architecture decisions are recorded in [docs/adr/](docs/adr/). [CHARTER.md](CHARTER.md)
+explains why Ory Ladon was rejected and Ory Polis deferred.
 
 ## Deployment
 

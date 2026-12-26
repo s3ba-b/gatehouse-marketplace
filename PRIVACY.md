@@ -56,7 +56,8 @@ per-service investigation:
 - **Consent and revocation** — a partner's access (Hydra scope grant) is visible to
   the vendor and revocable independently of any password change.
 
-None of the above is implemented yet as of M0; this section states the design intent
+Only rectification is implemented so far, and only for customers: they edit their
+profile on the Storefront's `/settings` page. The rest is design intent
 that later milestones are expected to satisfy, and each right should become a
 verifiable issue with acceptance criteria per [ROADMAP.md](ROADMAP.md)'s mapping of
 success measures to issues.
@@ -65,9 +66,3 @@ success measures to issues.
 
 **Demo and seed data is strictly synthetic.** No real personal data appears in seeds,
 fixtures, screenshots, or documentation at any point.
-
-## Secrets are not personal data, but are handled with equal care
-
-Hydra signing keys, OAuth2 client secrets, and database credentials are configured via
-environment variables and `.env.example`, and via GitHub Secrets in CI — never
-committed. See [CONTRIBUTING.md](CONTRIBUTING.md).
