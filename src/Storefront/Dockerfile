@@ -22,7 +22,7 @@ RUN { cat dist/Storefront/3rdpartylicenses.txt \
     && cat node_modules/tailwindcss/LICENSE; } \
     > dist/Storefront/browser/3rdpartylicenses.txt
 
-FROM nginx:1.27-alpine AS final
+FROM nginx:1.31-alpine AS final
 COPY --from=build /app/dist/Storefront/browser /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
