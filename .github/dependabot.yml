@@ -18,6 +18,10 @@ updates:
       nuget-minor-patch:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+      # Groups cover only version updates unless they say otherwise.
+      nuget-security:
+        applies-to: security-updates
+        patterns: ["*"]
     # These packages' major version follows the .NET version. Remove when moving to
     # .NET 11.
     ignore:
@@ -42,6 +46,11 @@ updates:
       npm-minor-patch:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+      # Security fixes mostly touch only package-lock.json, so separate PRs would
+      # conflict with each other.
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
     # Each Angular version supports only a narrow TypeScript range, so TypeScript
     # moves together with Angular, by hand.
     ignore:
