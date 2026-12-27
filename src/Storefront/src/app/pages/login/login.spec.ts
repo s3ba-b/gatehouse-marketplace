@@ -18,6 +18,8 @@ const flow: KratosFlow = {
   },
 };
 
+const secondFactorUrl = `${KRATOS_PUBLIC_URL}/self-service/login/browser?aal=aal2`;
+
 describe('Login', () => {
   let fixture: ComponentFixture<Login>;
   let httpMock: HttpTestingController;
@@ -81,6 +83,56 @@ describe('Login', () => {
 
     expect(assignSpy).toHaveBeenCalledWith(returnTo);
     expect(navigateSpy).not.toHaveBeenCalled();
+  });
+
+  it('follows the redirect to the second factor after a correct password', () => {
+    const assignSpy = spyOn(TestBed.inject(BrowserLocation), 'assign');
+    fixture.detectChanges();
+    httpMock.expectOne(`${KRATOS_PUBLIC_URL}/self-service/login/browser`).flush(flow);
+
+    fixture.componentInstance.onSubmitted({ identifier: 'jane@example.test', password: 'secret' });
+    httpMock
+      .expectOne(flow.ui.action)
+      .flush(
+        { error: { id: 'browser_location_change_required' }, redirect_browser_to: secondFactorUrl },
+        { status: 422, statusText: 'Unprocessable Entity' },
+      );
+
+    expect(assignSpy).toHaveBeenCalledWith(secondFactorUrl);
+  });
+
+  describe('when a session already exists', () => {
+    let assignSpy: jasmine.Spy;
+
+    beforeEach(() => {
+      assignSpy = spyOn(TestBed.inject(BrowserLocation), 'assign');
+      fixture.detectChanges();
+      httpMock
+        .expectOne(`${KRATOS_PUBLIC_URL}/self-service/login/browser`)
+        .flush(
+          { error: { id: 'session_already_available' } },
+          { status: 400, statusText: 'Bad Request' },
+        );
+    });
+
+    it('resumes a second factor that was left unfinished', () => {
+      httpMock
+        .expectOne(`${KRATOS_PUBLIC_URL}/sessions/whoami`)
+        .flush(
+          { error: { id: 'session_aal2_required' }, redirect_browser_to: secondFactorUrl },
+          { status: 403, statusText: 'Forbidden' },
+        );
+
+      expect(assignSpy).toHaveBeenCalledWith(secondFactorUrl);
+      expect(fixture.componentInstance.error()).toBeNull();
+    });
+
+    it('reports an error when the session is already complete', () => {
+      httpMock.expectOne(`${KRATOS_PUBLIC_URL}/sessions/whoami`).flush({});
+
+      expect(assignSpy).not.toHaveBeenCalled();
+      expect(fixture.componentInstance.error()).toContain('Could not start login');
+    });
   });
 
   it('surfaces an error message when the flow fails outright', () => {

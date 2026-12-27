@@ -117,6 +117,10 @@ export class KratosFlowService {
           // privileged_session_max_age the same way, only as 403
           // session_refresh_required pointing at a refresh login (verified
           // against a real container) — the same outcome for the caller.
+          //
+          // Login answers a correct password with 422 too when the identity
+          // has a second factor: the URL starts the AAL2 login flow (issue
+          // #28, verified against a real container).
           if (
             (error.status === 422 || error.status === 403) &&
             isBrowserLocationRedirect(error.error)
@@ -126,6 +130,26 @@ export class KratosFlowService {
 
           return throwError(() => error);
         }),
+      );
+  }
+
+  // The URL that starts the second-factor login if the current session still
+  // needs one, otherwise null. kratos.yml's session.whoami.required_aal makes
+  // whoami answer such a session with 403 session_aal2_required and that URL
+  // (verified against a real container).
+  getSecondFactorUrl(): Observable<string | null> {
+    return this.http
+      .get(`${KRATOS_PUBLIC_URL}/sessions/whoami`, {
+        headers: JSON_HEADERS,
+        withCredentials: true,
+      })
+      .pipe(
+        map(() => null),
+        catchError((error: HttpErrorResponse) =>
+          error.status === 403 && isBrowserLocationRedirect(error.error)
+            ? of(error.error.redirect_browser_to)
+            : throwError(() => error),
+        ),
       );
   }
 

@@ -64,6 +64,12 @@ export class KratosFlowForm implements OnChanges {
     return this.visibleNodes.filter((node) => node.type === 'a');
   }
 
+  // Images and read-only text, e.g. the QR code and secret of TOTP enrollment
+  // (issue #28), in the order the flow lists them.
+  get contentNodes(): KratosUiNode[] {
+    return this.visibleNodes.filter((node) => node.type === 'img' || node.type === 'text');
+  }
+
   labelFor(node: KratosUiNode): string {
     return node.meta.label?.text ?? node.attributes.name;
   }

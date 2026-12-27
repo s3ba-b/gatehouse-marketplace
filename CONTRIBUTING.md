@@ -82,10 +82,24 @@ including the verification/recovery code, at MailHog's web UI:
 
 A logged-in customer changes their password and profile traits at `/settings` (issue
 #27, linked from the products page), rendered from Kratos's settings flow — one section
-per method group, so TOTP/WebAuthn enrollment shows up there once those methods are
-enabled. Changing the password more than 15 minutes after logging in
-(`privileged_session_max_age` in `kratos.yml`) first asks for the password again, then
-returns to the settings page to save.
+per method group, so a newly enabled method shows up there on its own. Changing the
+password more than 15 minutes after logging in (`privileged_session_max_age` in
+`kratos.yml`) first asks for the password again, then returns to the settings page to
+save.
+
+### Two-factor login (TOTP)
+
+The same page adds or removes an authenticator app (issue #28): scan the QR code, or
+type the secret into the app, then confirm with a code. From then on, login asks for a
+code after the password. Until the code is accepted, Kratos and Oathkeeper both reject
+the session, because `required_aal: highest_available` in `kratos.yml` demands the
+second factor from every account that has one. There are no backup codes yet, so losing
+the app locks the account. In development, remove the second factor through the admin
+API:
+
+```bash
+curl -s -X DELETE http://127.0.0.1:4434/admin/identities/<identity-id>/credentials/totp
+```
 
 ### Identity schemas
 

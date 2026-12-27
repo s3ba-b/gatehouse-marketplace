@@ -18,6 +18,8 @@ export interface KratosUiNodeAttributes {
   node_type: 'input' | 'text' | 'img' | 'a' | 'script';
   src?: string;
   href?: string;
+  // Content of a "text" node, e.g. the TOTP secret (id "totp_secret_key").
+  text?: KratosUiText;
   autocomplete?: string;
   id?: string;
 }

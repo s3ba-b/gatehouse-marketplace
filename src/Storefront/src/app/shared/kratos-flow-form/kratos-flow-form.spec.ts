@@ -133,6 +133,50 @@ describe('KratosFlowForm', () => {
     expect(emitted).toEqual([{ password: 'correct-horse-battery-staple', method: 'password' }]);
   });
 
+  it('renders image and text nodes, such as the TOTP QR code and secret', () => {
+    const nextFlow = buildFlow();
+    nextFlow.ui.nodes.push(
+      {
+        type: 'img',
+        group: 'totp',
+        attributes: {
+          name: '',
+          type: '',
+          id: 'totp_qr',
+          src: 'data:image/png;base64,AAAA',
+          disabled: false,
+          node_type: 'img',
+        },
+        messages: [],
+        meta: { label: { id: 6, text: 'Authenticator app QR code', type: 'info' } },
+      },
+      {
+        type: 'text',
+        group: 'totp',
+        attributes: {
+          name: '',
+          type: '',
+          id: 'totp_secret_key',
+          text: { id: 7, text: 'EXAMPLESECRET', type: 'info' },
+          disabled: false,
+          node_type: 'text',
+        },
+        messages: [],
+        meta: { label: { id: 8, text: 'Your secret', type: 'info' } },
+      },
+    );
+    fixture.componentRef.setInput('flow', nextFlow);
+    fixture.detectChanges();
+
+    const element = fixture.nativeElement as HTMLElement;
+    const image = element.querySelector('img') as HTMLImageElement;
+    expect(image.getAttribute('src')).toBe('data:image/png;base64,AAAA');
+    expect(image.alt).toBe('Authenticator app QR code');
+    expect(element.querySelector('[data-kratos-node="totp_secret_key"]')?.textContent?.trim()).toBe(
+      'EXAMPLESECRET',
+    );
+  });
+
   it('hides flow-level messages when showFlowMessages is off', () => {
     const nextFlow = buildFlow();
     nextFlow.ui.messages = [{ id: 5, text: 'Your changes have been saved!', type: 'success' }];

@@ -26,7 +26,7 @@ The project is in progress. [ROADMAP.md](ROADMAP.md) defines each milestone.
 
 | Area | Works today | Planned |
 |---|---|---|
-| **Identity (Kratos)** | Registration, login, email verification, account recovery, password and profile change; separate schemas for customers and vendor staff | TOTP (M1); optional: passkeys, social login |
+| **Identity (Kratos)** | Registration, login, email verification, account recovery, password and profile change, two-factor login (TOTP); separate schemas for customers and vendor staff | Optional: passkeys, social login |
 | **Gateway (Oathkeeper)** | Checks the Kratos session and mints a signed JWT for the service | Permission check through Keto (M2), Hydra tokens (M4) |
 | **Services (.NET)** | Catalog with placeholder data; rejects requests that bypass the gateway | Orders, vendor accounts, stored data (M3) |
 | **Permissions (Keto)** | — | Vendor roles and per-resource permissions (M2) |

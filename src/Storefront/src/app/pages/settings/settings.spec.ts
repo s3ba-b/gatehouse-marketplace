@@ -26,7 +26,7 @@ const flow: KratosFlow = {
     method: 'POST',
     messages: [{ id: 1050001, text: 'Your changes have been saved!', type: 'success' }],
     // Shape returned by the real container for the customer schema, plus a
-    // totp group standing in for a method no page code knows about yet.
+    // made-up group standing in for a method no page code knows about yet.
     nodes: [
       node('default', 'csrf_token', 'hidden', 'csrf-value'),
       node('profile', 'traits.email', 'email', 'jane@example.test'),
@@ -36,6 +36,7 @@ const flow: KratosFlow = {
       node('password', 'method', 'submit', 'password'),
       node('totp', 'totp_code', 'text'),
       node('totp', 'method', 'submit', 'totp'),
+      node('future', 'method', 'submit', 'future'),
     ],
   },
 };
@@ -90,6 +91,13 @@ describe('Settings', () => {
       'profile',
       'password',
       'totp',
+      'future',
+    ]);
+    expect(sections.map((section) => section.querySelector('h2')?.textContent)).toEqual([
+      'Profile',
+      'Password',
+      'Two-factor authentication',
+      'Future',
     ]);
 
     // Each form posts only its own method's fields, plus the shared csrf_token.
@@ -119,6 +127,21 @@ describe('Settings', () => {
       );
 
     expect(browserLocation.assign).toHaveBeenCalledWith(refreshUrl);
+    expect(settings.error()).toBeNull();
+  });
+
+  it('finishes the second factor first when the session still needs one', async () => {
+    const settings = await harness.navigateByUrl('/settings?flow=flow-2', Settings);
+
+    const secondFactorUrl = `${KRATOS_PUBLIC_URL}/self-service/login/browser?aal=aal2&return_to=x`;
+    httpMock
+      .expectOne(`${KRATOS_PUBLIC_URL}/self-service/settings/flows?id=flow-2`)
+      .flush(
+        { error: { id: 'session_aal2_required' }, redirect_browser_to: secondFactorUrl },
+        { status: 403, statusText: 'Forbidden' },
+      );
+
+    expect(browserLocation.assign).toHaveBeenCalledWith(secondFactorUrl);
     expect(settings.error()).toBeNull();
   });
 
