@@ -2,7 +2,7 @@
 # the gateway directly from the browser on the gatehouse.test subdomains (see
 # gatehouse-endpoints.ts and README.md "Run locally") — this image only needs to
 # serve the static bundle, no reverse proxy or server-side config.
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
