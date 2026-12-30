@@ -31,6 +31,12 @@ selfservice:
     # shows a code input the same way it shows any other field, no dedicated UI.
     code:
       enabled: true
+    # Second factor (issue #28), enrolled on the settings page. issuer is the
+    # account name an authenticator app shows next to the code.
+    totp:
+      enabled: true
+      config:
+        issuer: Gatehouse
 
   flows:
     error:
@@ -80,6 +86,15 @@ selfservice:
     settings:
       ui_url: http://storefront.gatehouse.test:4200/settings
       privileged_session_max_age: 15m
+      # Without this, a password-only session could remove the second factor.
+      required_aal: highest_available
+
+# An identity with a second factor must use it: until then whoami refuses the
+# password-only (AAL1) session, and so does Oathkeeper, whose cookie_session
+# authenticator calls whoami. Identities without a second factor stay at AAL1.
+session:
+  whoami:
+    required_aal: highest_available
 
 log:
   level: info

@@ -7,6 +7,14 @@ version numbers follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html
 Each closed milestone in [ROADMAP.md](ROADMAP.md) gets its own release: M0 is 0.1.0, M1
 will be 0.2.0. Before 1.0.0, any release may contain breaking changes.
 
+## [Unreleased]
+
+### M1 — Identity
+
+- Two-factor login with an authenticator app (TOTP). Customers turn it on or off in
+  account settings. Once it's on, the password alone no longer opens the account or
+  passes the gateway.
+
 ## [0.1.0] - 2026-12-26
 
 The first release. It contains all of milestone M0 and the finished part of M1.

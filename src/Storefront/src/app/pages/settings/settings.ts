@@ -4,13 +4,18 @@ import { ActivatedRoute, Router } from '@angular/router';
 
 import { BrowserLocation } from '../../core/browser-location';
 import { KratosFlowService } from '../../core/kratos/kratos-flow.service';
-import { KratosFlow } from '../../core/kratos/kratos-flow.model';
+import { KratosFlow, isBrowserLocationRedirect } from '../../core/kratos/kratos-flow.model';
 import { KratosFlowForm } from '../../shared/kratos-flow-form/kratos-flow-form';
 
+// Headings for groups whose Kratos id doesn't read well; others are capitalized.
+const GROUP_TITLES: Readonly<Record<string, string>> = {
+  totp: 'Two-factor authentication',
+};
+
 // Account settings (issue #27) on Kratos's settings flow: one section and form
-// per method group the flow returns — profile and password today; totp and
-// webauthn sections appear on their own once those methods are enabled in
-// kratos.yml (issues #28/#29), since no group is named here.
+// per method group the flow returns — profile, password, and totp (issue #28)
+// today. A newly enabled method gets its section on its own, since the page
+// doesn't list which groups to expect.
 @Component({
   selector: 'app-settings',
   imports: [KratosFlowForm],
@@ -54,13 +59,20 @@ export class Settings implements OnInit {
           void this.router.navigateByUrl('/login');
           return;
         }
+        // Session still waiting for its second factor (issue #28), e.g. right
+        // after account recovery: finish that login first. Kratos then returns
+        // the browser to this flow (verified against a real container).
+        if (error.status === 403 && isBrowserLocationRedirect(error.error)) {
+          this.browserLocation.assign(error.error.redirect_browser_to);
+          return;
+        }
         this.error.set('Could not load account settings. Please try again.');
       },
     });
   }
 
   groupTitle(group: string): string {
-    return group.charAt(0).toUpperCase() + group.slice(1);
+    return GROUP_TITLES[group] ?? group.charAt(0).toUpperCase() + group.slice(1);
   }
 
   onSubmitted(values: Record<string, unknown>): void {

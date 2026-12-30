@@ -10,6 +10,24 @@
       <input type="hidden" [formControlName]="controlKey(node.attributes.name)" />
     }
 
+    @for (node of contentNodes; track node.attributes.id) {
+      @if (node.type === 'img') {
+        <img
+          [src]="node.attributes.src"
+          [alt]="labelFor(node)"
+          [attr.data-kratos-node]="node.attributes.id"
+          class="self-start"
+        />
+      } @else {
+        <div class="flex flex-col gap-1">
+          <span>{{ labelFor(node) }}</span>
+          <code [attr.data-kratos-node]="node.attributes.id" class="break-all">{{
+            node.attributes.text?.text
+          }}</code>
+        </div>
+      }
+    }
+
     @for (node of textFieldNodes; track node.attributes.name) {
       <label class="flex flex-col gap-1">
         <span>{{ labelFor(node) }}</span>
